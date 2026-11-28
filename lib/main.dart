@@ -13,7 +13,7 @@ import 'package:stream_pro/core/routing/app_routes.dart';
 import 'package:stream_pro/core/theme/app_themes.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setUpLocators();
 
