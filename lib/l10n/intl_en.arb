@@ -247,6 +247,9 @@
     "modernTheme": "Modern",
     "greenTheme": "Fresh Green",
     "redTheme": "Crimson Red",
+    "channelCreatedWithPartialSuccess": "Channel created, but some details couldn't be saved.",
+    "channelUpdatedWithPartialSuccess": "Channel updated, but some changes couldn't be saved.",
+    "channelCreatedButCouldNotLoad": "Your channel was created, but we couldn't load its details. Please check your connection and try again.",
     "@settings": {
         "description": "Settings section title"
     },

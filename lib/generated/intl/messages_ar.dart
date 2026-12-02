@@ -72,12 +72,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "changeThumbnail": MessageLookupByLibrary.simpleMessage(
       "تغيير الصورة المصغرة",
     ),
+    "channelCreatedButCouldNotLoad": MessageLookupByLibrary.simpleMessage(
+      "تم إنشاء قناتك، لكن تعذر تحميل بياناتها. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    ),
     "channelCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "تم إنشاء القناة بنجاح",
+    ),
+    "channelCreatedWithPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم إنشاء القناة، لكن تعذر حفظ بعض التفاصيل.",
     ),
     "channelTitle": MessageLookupByLibrary.simpleMessage("عنوان القناة"),
     "channelUpdatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "تم تحديث القناة بنجاح",
+    ),
+    "channelUpdatedWithPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "تم تحديث القناة، لكن تعذر حفظ بعض التغييرات.",
     ),
     "clearAllNotifications": MessageLookupByLibrary.simpleMessage(
       "مسح جميع الإشعارات",

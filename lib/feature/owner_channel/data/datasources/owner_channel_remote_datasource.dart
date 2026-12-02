@@ -9,7 +9,7 @@ abstract class OwnerChannelRemoteDataSource {
   Future<void> createOwnerChannel();
   Future<void> updateChannelInfo({
     required String title,
-    required String description,
+    String? description,
   });
   Future<String> uploadChannelAvatar(String filePath);
   Future<String> uploadChannelThumbnail(String filePath);

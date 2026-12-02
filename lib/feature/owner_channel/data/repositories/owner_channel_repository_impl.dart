@@ -29,7 +29,7 @@ class OwnerChannelRepositoryImpl implements OwnerChannelRepository {
   @override
   Future<Either<Failure, void>> updateChannelInfo({
     required String title,
-    required String description,
+    String? description,
   }) {
     return safeCall(
       () async => await remoteDataSource.updateChannelInfo(

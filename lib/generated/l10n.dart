@@ -2193,6 +2193,36 @@ class S {
       args: [],
     );
   }
+
+  /// `Channel created, but some details couldn't be saved.`
+  String get channelCreatedWithPartialSuccess {
+    return Intl.message(
+      'Channel created, but some details couldn\'t be saved.',
+      name: 'channelCreatedWithPartialSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Channel updated, but some changes couldn't be saved.`
+  String get channelUpdatedWithPartialSuccess {
+    return Intl.message(
+      'Channel updated, but some changes couldn\'t be saved.',
+      name: 'channelUpdatedWithPartialSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your channel was created, but we couldn't load its details. Please check your connection and try again.`
+  String get channelCreatedButCouldNotLoad {
+    return Intl.message(
+      'Your channel was created, but we couldn\'t load its details. Please check your connection and try again.',
+      name: 'channelCreatedButCouldNotLoad',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

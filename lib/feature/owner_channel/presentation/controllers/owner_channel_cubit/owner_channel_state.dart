@@ -23,15 +23,27 @@ class OwnerChannelNoChannelState extends OwnerChannelState {
 }
 
 class OwnerChannelLoadedState extends OwnerChannelState {
-  const OwnerChannelLoadedState(OwnerChannelEntity channel)
-    : super(channel: channel);
+  final bool hasOperationFailures;
+
+  const OwnerChannelLoadedState(
+    OwnerChannelEntity channel, {
+    this.hasOperationFailures = false,
+  }) : super(channel: channel);
+
+  @override
+  List<Object?> get props => [channel, hasOperationFailures];
 }
 
 class OwnerChannelErrorState extends OwnerChannelState {
   final String message;
+  final bool isCreationCompleted;
 
-  const OwnerChannelErrorState({required this.message, super.channel});
+  const OwnerChannelErrorState({
+    required this.message,
+    this.isCreationCompleted = false,
+    super.channel,
+  });
 
   @override
-  List<Object?> get props => [message, channel];
+  List<Object?> get props => [message, channel, isCreationCompleted];
 }

@@ -9,7 +9,7 @@ class UpdateChannelInfoUseCase {
 
   Future<Either<Failure, void>> call({
     required String title,
-    required String description,
+    String? description,
   }) {
     return repository.updateChannelInfo(title: title, description: description);
   }

@@ -247,6 +247,9 @@
     "modernTheme": "الحديثة",
     "greenTheme": "الأخضر المنعش",
     "redTheme": "الأحمر القرمزي",
+    "channelCreatedWithPartialSuccess": "تم إنشاء القناة، لكن تعذر حفظ بعض التفاصيل.",
+    "channelUpdatedWithPartialSuccess": "تم تحديث القناة، لكن تعذر حفظ بعض التغييرات.",
+    "channelCreatedButCouldNotLoad": "تم إنشاء قناتك، لكن تعذر تحميل بياناتها. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
     "@settings": {
         "description": "عنوان قسم الإعدادات"
     },

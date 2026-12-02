@@ -10,7 +10,7 @@ abstract class OwnerChannelRepository {
   Future<Either<Failure, void>> createOwnerChannel();
   Future<Either<Failure, void>> updateChannelInfo({
     required String title,
-    required String description,
+    String? description,
   });
   Future<Either<Failure, String>> uploadChannelAvatar(String filePath);
   Future<Either<Failure, String>> uploadChannelThumbnail(String filePath);

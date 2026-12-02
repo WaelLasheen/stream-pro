@@ -89,7 +89,10 @@ class _ChannelEditorScreenState extends State<ChannelEditorScreen> {
 
     final cubit = context.read<OwnerChannelCubit>();
     final title = _titleController.text.trim();
-    final description = _descriptionController.text.trim();
+    final descriptionText = _descriptionController.text.trim();
+    final String? description = descriptionText.isEmpty
+        ? null
+        : descriptionText;
 
     if (_isEditMode) {
       await cubit.updateChannelDetails(
@@ -101,7 +104,7 @@ class _ChannelEditorScreenState extends State<ChannelEditorScreen> {
     } else {
       await cubit.createAndSetupChannel(
         title: title,
-        description: description.isEmpty ? null : description,
+        description: description,
         avatarPath: _pickedAvatar.value,
         thumbnailPath: _pickedThumbnail.value,
       );
@@ -111,16 +114,34 @@ class _ChannelEditorScreenState extends State<ChannelEditorScreen> {
 
     final state = cubit.state;
     if (state is OwnerChannelErrorState) {
+      if (state.isCreationCompleted) {
+        context.showErrorSnackBar(
+          message: S.current.channelCreatedButCouldNotLoad,
+        );
+
+        Navigator.of(context).maybePop();
+        return;
+      }
+
       context.showErrorSnackBar(message: state.message);
       return;
     }
 
     if (state is OwnerChannelLoadedState) {
-      context.showSuccessSnackBar(
-        message: _isEditMode
-            ? S.current.channelUpdatedSuccessfully
-            : S.current.channelCreatedSuccessfully,
-      );
+      if (state.hasOperationFailures) {
+        context.showPartialSuccessSnackBar(
+          message: _isEditMode
+              ? S.current.channelUpdatedWithPartialSuccess
+              : S.current.channelCreatedWithPartialSuccess,
+        );
+      } else {
+        context.showSuccessSnackBar(
+          message: _isEditMode
+              ? S.current.channelUpdatedSuccessfully
+              : S.current.channelCreatedSuccessfully,
+        );
+      }
+
       Navigator.of(context).maybePop();
     }
   }

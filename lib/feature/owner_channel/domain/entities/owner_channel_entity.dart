@@ -33,6 +33,7 @@ class OwnerChannelEntity extends Equatable {
     String? id,
     String? title,
     String? description,
+    bool clearDescription = false,
     String? channelImageUrl,
     String? thumbnailUrl,
     int? videosCount,
@@ -46,7 +47,7 @@ class OwnerChannelEntity extends Equatable {
     return OwnerChannelEntity(
       id: id ?? this.id,
       title: title ?? this.title,
-      description: description ?? this.description,
+      description: clearDescription ? null : description ?? this.description,
       channelImageUrl: channelImageUrl ?? this.channelImageUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       videosCount: videosCount ?? this.videosCount,

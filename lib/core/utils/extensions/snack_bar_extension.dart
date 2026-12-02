@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:stream_pro/core/theme/app_theme.dart';
+import 'package:stream_pro/core/utils/extensions/get_app_theme.dart';
 
 extension SnackBarExtension on BuildContext {
   void showSuccessSnackBar({required String message}) {
     ScaffoldMessenger.of(this).clearSnackBars();
 
-    final appTheme = Theme.of(this).extension<AppTheme>();
+    final appTheme = this.appTheme;
+
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
-        content: Text(message, style: TextStyle(color: appTheme?.onPrimary)),
-        backgroundColor: appTheme?.successColor,
+        content: Text(message, style: TextStyle(color: appTheme.onPrimary)),
+        backgroundColor: appTheme.successColor,
         behavior: SnackBarBehavior.floating,
         dismissDirection: DismissDirection.horizontal,
       ),
@@ -19,11 +20,27 @@ extension SnackBarExtension on BuildContext {
   void showErrorSnackBar({required String message}) {
     ScaffoldMessenger.of(this).clearSnackBars();
 
-    final appTheme = Theme.of(this).extension<AppTheme>();
+    final appTheme = this.appTheme;
+
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
-        content: Text(message, style: TextStyle(color: appTheme?.onPrimary)),
-        backgroundColor: appTheme?.errorColor,
+        content: Text(message, style: TextStyle(color: appTheme.onPrimary)),
+        backgroundColor: appTheme.errorColor,
+        behavior: SnackBarBehavior.floating,
+        dismissDirection: DismissDirection.horizontal,
+      ),
+    );
+  }
+
+  void showPartialSuccessSnackBar({required String message}) {
+    ScaffoldMessenger.of(this).clearSnackBars();
+
+    final appTheme = this.appTheme;
+
+    ScaffoldMessenger.of(this).showSnackBar(
+      SnackBar(
+        content: Text(message, style: TextStyle(color: appTheme.surfaceDark)),
+        backgroundColor: appTheme.warningColor,
         behavior: SnackBarBehavior.floating,
         dismissDirection: DismissDirection.horizontal,
       ),

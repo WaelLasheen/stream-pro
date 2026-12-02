@@ -72,12 +72,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "categoryRequired": MessageLookupByLibrary.simpleMessage("Category *"),
     "changePhoto": MessageLookupByLibrary.simpleMessage("Change Photo"),
     "changeThumbnail": MessageLookupByLibrary.simpleMessage("Change thumbnail"),
+    "channelCreatedButCouldNotLoad": MessageLookupByLibrary.simpleMessage(
+      "Your channel was created, but we couldn\'t load its details. Please check your connection and try again.",
+    ),
     "channelCreatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Channel created successfully",
+    ),
+    "channelCreatedWithPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "Channel created, but some details couldn\'t be saved.",
     ),
     "channelTitle": MessageLookupByLibrary.simpleMessage("Channel Title"),
     "channelUpdatedSuccessfully": MessageLookupByLibrary.simpleMessage(
       "Channel updated successfully",
+    ),
+    "channelUpdatedWithPartialSuccess": MessageLookupByLibrary.simpleMessage(
+      "Channel updated, but some changes couldn\'t be saved.",
     ),
     "clearAllNotifications": MessageLookupByLibrary.simpleMessage(
       "Clear all notifications",

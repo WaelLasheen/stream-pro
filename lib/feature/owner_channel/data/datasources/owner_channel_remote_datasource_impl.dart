@@ -26,7 +26,7 @@ class OwnerChannelRemoteDataSourceImpl implements OwnerChannelRemoteDataSource {
   @override
   Future<void> updateChannelInfo({
     required String title,
-    required String description,
+    String? description,
   }) async {
     await _apiService.patch(
       ApiConstants.ownerChannels,

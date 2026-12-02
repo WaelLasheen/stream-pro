@@ -41,7 +41,9 @@ class OwnerChannelScreen extends StatelessWidget {
             return AppErrorWidget(
               message: state.message,
               onRetry: () =>
-                  context.read<OwnerChannelCubit>().fetchOwnerChannel(),
+                  context.read<OwnerChannelCubit>().fetchOwnerChannel(
+                    isCreationCompleted: state.isCreationCompleted,
+                  ),
               icon: Icons.wifi_off_rounded,
             );
           }

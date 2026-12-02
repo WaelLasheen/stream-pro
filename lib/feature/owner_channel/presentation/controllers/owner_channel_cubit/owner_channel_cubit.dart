@@ -1,4 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:stream_pro/core/error/failures/failure.dart';
 import 'package:stream_pro/core/error/failures/server_failure.dart';
 import '../../../domain/use_cases/create_owner_channel_use_case.dart';
 import '../../../domain/use_cases/get_owner_channel_use_case.dart';
@@ -22,18 +24,42 @@ class OwnerChannelCubit extends Cubit<OwnerChannelState> {
     required this.uploadChannelThumbnailUseCase,
   }) : super(const OwnerChannelInitialState());
 
-  Future<void> fetchOwnerChannel() async {
+  Future<void> fetchOwnerChannel({bool isCreationCompleted = false}) {
+    return _fetchOwnerChannel(isCreationCompleted: isCreationCompleted);
+  }
+
+  Future<void> _fetchOwnerChannel({
+    bool hasOperationFailures = false,
+    bool isCreationCompleted = false,
+  }) async {
     emit(const OwnerChannelLoadingState());
+
     final result = await getOwnerChannelUseCase();
+
     if (isClosed) return;
 
-    result.fold((failure) {
-      if (failure is ServerFailure && failure.statusCode == 404) {
-        emit(const OwnerChannelNoChannelState());
-      } else {
-        emit(OwnerChannelErrorState(message: failure.message));
-      }
-    }, (channel) => emit(OwnerChannelLoadedState(channel)));
+    result.fold(
+      (failure) {
+        if (failure is ServerFailure &&
+            failure.statusCode == 404 &&
+            !isCreationCompleted) {
+          emit(const OwnerChannelNoChannelState());
+        } else {
+          emit(
+            OwnerChannelErrorState(
+              message: failure.message,
+              isCreationCompleted: isCreationCompleted,
+            ),
+          );
+        }
+      },
+      (channel) => emit(
+        OwnerChannelLoadedState(
+          channel,
+          hasOperationFailures: hasOperationFailures,
+        ),
+      ),
+    );
   }
 
   Future<void> createAndSetupChannel({
@@ -47,81 +73,153 @@ class OwnerChannelCubit extends Cubit<OwnerChannelState> {
     final createResult = await createOwnerChannelUseCase();
     if (isClosed) return;
 
-    bool isCreated = false;
-    createResult.fold(
-      (failure) => emit(OwnerChannelErrorState(message: failure.message)),
-      (_) => isCreated = true,
-    );
+    final isCreated = createResult.fold((failure) {
+      emit(OwnerChannelErrorState(message: failure.message));
+      return false;
+    }, (_) => true);
 
     if (!isCreated) return;
 
-    final List<Future> updateTasks = [];
+    final updateTasks = <Future<Failure?>>[];
 
     updateTasks.add(
-      updateChannelInfoUseCase(title: title, description: description ?? ''),
+      _runOperation<void>(
+        updateChannelInfoUseCase(title: title, description: description),
+      ),
     );
 
     if (avatarPath != null && avatarPath.isNotEmpty) {
-      updateTasks.add(uploadChannelAvatarUseCase(avatarPath));
+      updateTasks.add(
+        _runOperation<String>(uploadChannelAvatarUseCase(avatarPath)),
+      );
     }
 
     if (thumbnailPath != null && thumbnailPath.isNotEmpty) {
-      updateTasks.add(uploadChannelThumbnailUseCase(thumbnailPath));
+      updateTasks.add(
+        _runOperation<String>(uploadChannelThumbnailUseCase(thumbnailPath)),
+      );
     }
 
-    await Future.wait(updateTasks);
+    final operationResults = await Future.wait(updateTasks);
 
-    await fetchOwnerChannel();
+    if (isClosed) return;
+
+    final hasOperationFailures = operationResults.any(
+      (failure) => failure != null,
+    );
+
+    await _fetchOwnerChannel(
+      hasOperationFailures: hasOperationFailures,
+      isCreationCompleted: isCreated,
+    );
   }
 
   Future<void> updateChannelDetails({
     required String title,
-    required String description,
+    String? description,
     String? avatarPath,
     String? thumbnailPath,
   }) async {
     final currentChannel = state.channel;
     if (currentChannel == null) return;
 
-    emit(OwnerChannelLoadingState());
+    emit(const OwnerChannelLoadingState());
 
-    final List<Future> updateTasks = [];
-    String? newThumbnail;
-    String? newAvatar;
+    final updateTasks = <Future<Failure?>>[];
+
+    String updatedTitle = currentChannel.title;
+    String? updatedDescription = currentChannel.description;
+    bool shouldClearDescription = false;
+    String? updatedAvatar = currentChannel.channelImageUrl;
+    String? updatedThumbnail = currentChannel.thumbnailUrl;
 
     if (title != currentChannel.title ||
         description != currentChannel.description) {
       updateTasks.add(
-        updateChannelInfoUseCase(title: title, description: description),
+        _runOperation<void>(
+          updateChannelInfoUseCase(title: title, description: description),
+          onSuccess: (_) {
+            updatedTitle = title;
+            updatedDescription = description;
+            shouldClearDescription = description == null;
+          },
+        ),
       );
     }
 
     if (avatarPath != null && avatarPath.isNotEmpty) {
-      updateTasks.add(() async {
-        final result = await uploadChannelAvatarUseCase(avatarPath);
-        result.fold((_) {}, (url) => newAvatar = url);
-      }());
+      updateTasks.add(
+        _runOperation<String>(
+          uploadChannelAvatarUseCase(avatarPath),
+          onSuccess: (url) {
+            updatedAvatar = url;
+          },
+        ),
+      );
     }
 
     if (thumbnailPath != null && thumbnailPath.isNotEmpty) {
-      updateTasks.add(() async {
-        final result = await uploadChannelThumbnailUseCase(thumbnailPath);
-        result.fold((_) {}, (url) => newThumbnail = url);
-      }());
+      updateTasks.add(
+        _runOperation<String>(
+          uploadChannelThumbnailUseCase(thumbnailPath),
+          onSuccess: (url) {
+            updatedThumbnail = url;
+          },
+        ),
+      );
     }
 
-    await Future.wait(updateTasks);
+    final operationResults = await Future.wait(updateTasks);
+
     if (isClosed) return;
+
+    // All attempted operations failed.
+    final allOperationsFailed =
+        operationResults.isNotEmpty &&
+        operationResults.every((failure) => failure != null);
+
+    if (allOperationsFailed) {
+      final firstFailure = operationResults.first!;
+
+      emit(
+        OwnerChannelErrorState(
+          message: firstFailure.message,
+          channel: currentChannel,
+        ),
+      );
+
+      return;
+    }
+
+    final hasOperationFailures = operationResults.any(
+      (failure) => failure != null,
+    );
+
+    final updatedChannel = currentChannel.copyWith(
+      title: updatedTitle,
+      description: updatedDescription,
+      clearDescription: shouldClearDescription,
+      channelImageUrl: updatedAvatar,
+      thumbnailUrl: updatedThumbnail,
+    );
 
     emit(
       OwnerChannelLoadedState(
-        currentChannel.copyWith(
-          title: title,
-          description: description,
-          channelImageUrl: newAvatar,
-          thumbnailUrl: newThumbnail,
-        ),
+        updatedChannel,
+        hasOperationFailures: hasOperationFailures,
       ),
     );
+  }
+
+  Future<Failure?> _runOperation<T>(
+    Future<Either<Failure, T>> operation, {
+    void Function(T value)? onSuccess,
+  }) async {
+    final result = await operation;
+
+    return result.fold((failure) => failure, (value) {
+      onSuccess?.call(value);
+      return null;
+    });
   }
 }

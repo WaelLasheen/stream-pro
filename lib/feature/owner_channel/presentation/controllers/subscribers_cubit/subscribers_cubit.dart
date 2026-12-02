@@ -17,8 +17,9 @@ class SubscribersCubit extends Cubit<SubscribersState> {
 
     result.fold(
       (failure) => emit(SubscribersErrorState(message: failure.message)),
-      (paginatedEntity) =>
-          emit(SubscribersLoadedState(subscribers: paginatedEntity)),
+      (paginatedEntity) {
+        emit(SubscribersLoadedState(subscribers: paginatedEntity));
+      },
     );
   }
 
