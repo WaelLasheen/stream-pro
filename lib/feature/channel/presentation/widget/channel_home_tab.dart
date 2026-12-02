@@ -16,6 +16,7 @@ import 'package:stream_pro/feature/channel/presentation/controllers/channel_home
 import 'package:stream_pro/feature/channel/presentation/mappers/playlist_mapper.dart';
 import 'package:stream_pro/feature/channel/presentation/mappers/video_mapper.dart';
 import 'package:stream_pro/core/shared/widgets/channel/common_slivers.dart';
+import 'package:stream_pro/feature/playlist/presentation/args/playlist_details_args.dart';
 import 'package:stream_pro/feature/video_details/presentation/args/video_details_args.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
@@ -103,7 +104,10 @@ class ChannelHomeSlivers extends StatelessWidget {
                 final playlist = home.playlists[index];
                 return PlaylistCardWidget(
                   playlist: playlist.toVideoCardData(),
-                  onTap: () {},
+                  onTap: () => context.navigateTo(
+                    AppRoutes.playlistDetails,
+                    arguments: PlaylistDetailsArgs(playlist.id),
+                  ),
                 );
               }, childCount: home.playlists.length),
             ),
