@@ -35,9 +35,18 @@ class OwnerVideosTab extends StatelessWidget {
             state is OwnerVideosInitialState ||
             state is OwnerVideosLoadingState;
 
-        final initialError = state is OwnerVideosErrorState && items.isEmpty;
+        final initialError =
+            state is OwnerVideosErrorState && state.videos == null;
+
         final loadMoreError =
-            state is OwnerVideosErrorState && items.isNotEmpty;
+            state is OwnerVideosErrorState &&
+            state.videos != null &&
+            !state.isRefreshError;
+
+        final refreshError =
+            state is OwnerVideosErrorState &&
+            state.videos != null &&
+            state.isRefreshError;
 
         final errorMessage = state is OwnerVideosErrorState
             ? state.message
@@ -97,7 +106,7 @@ class OwnerVideosTab extends StatelessWidget {
                                       if (context.mounted) {
                                         context
                                             .read<OwnerVideosCubit>()
-                                            .fetchOwnerVideos();
+                                            .refreshOwnerVideos();
                                       }
                                     }
                                   },
@@ -132,17 +141,25 @@ class OwnerVideosTab extends StatelessWidget {
                           }, childCount: items.length),
                         ),
                       )
-                    else if (state is OwnerVideosLoadedState)
+                    else if (state.videos != null)
                       AppEmptySliver(message: S.current.noVideosYet),
 
                     if (isLoadingMore)
                       const SliverLoadMoreLoader()
-                    else if (loadMoreError)
+                    else if (refreshError || loadMoreError)
                       SliverLoadMoreError(
                         message:
-                            errorMessage ?? S.current.failedToLoadMoreVideos,
-                        onRetry: () =>
-                            context.read<OwnerVideosCubit>().loadMoreVideos(),
+                            errorMessage ??
+                            (refreshError
+                                ? S.current.failedToLoadYourVideos
+                                : S.current.failedToLoadMoreVideos),
+                        onRetry: refreshError
+                            ? () => context
+                                  .read<OwnerVideosCubit>()
+                                  .refreshOwnerVideos()
+                            : () => context
+                                  .read<OwnerVideosCubit>()
+                                  .loadMoreVideos(),
                       ),
                   ],
                 ],
@@ -160,7 +177,7 @@ class OwnerVideosTab extends StatelessWidget {
                   );
                   if (refresh ?? false) {
                     if (context.mounted) {
-                      context.read<OwnerVideosCubit>().fetchOwnerVideos();
+                      context.read<OwnerVideosCubit>().refreshOwnerVideos();
                     }
                   }
                 },

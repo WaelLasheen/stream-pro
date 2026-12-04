@@ -57,14 +57,14 @@ class OwnerPlaylistsTab extends StatelessWidget {
                         playlist: playlist.toVideoCardData(),
                         variant: PlaylistCardVariant.horizontal,
                         onTap: () async {
-                          final deleted = await context.navigateTo<bool>(
+                          final shouldRefresh = await context.navigateTo<bool>(
                             AppRoutes.playlistDetails,
                             arguments: PlaylistDetailsArgs(
                               playlist.id,
                               isOwner: true,
                             ),
                           );
-                          if (deleted != true || !context.mounted) return;
+                          if (shouldRefresh != true || !context.mounted) return;
 
                           context
                               .read<OwnerPlaylistsCubit>()

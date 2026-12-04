@@ -42,9 +42,14 @@ class OwnerVideosLoadedState extends OwnerVideosState {
 
 class OwnerVideosErrorState extends OwnerVideosState {
   final String message;
+  final bool isRefreshError;
 
-  const OwnerVideosErrorState({required this.message, super.videos});
+  const OwnerVideosErrorState({
+    required this.message,
+    super.videos,
+    this.isRefreshError = false,
+  });
 
   @override
-  List<Object?> get props => [message, videos];
+  List<Object?> get props => [message, videos, isRefreshError];
 }
