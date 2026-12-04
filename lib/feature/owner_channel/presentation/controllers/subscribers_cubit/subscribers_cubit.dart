@@ -18,6 +18,7 @@ class SubscribersCubit extends Cubit<SubscribersState> {
     result.fold(
       (failure) => emit(SubscribersErrorState(message: failure.message)),
       (paginatedEntity) {
+        _hasMore = paginatedEntity.items.length == paginatedEntity.pageSize;
         emit(SubscribersLoadedState(subscribers: paginatedEntity));
       },
     );
@@ -51,12 +52,12 @@ class SubscribersCubit extends Cubit<SubscribersState> {
           subscribers: currentSubscribers,
         ),
       ),
-      (response) {
-        _hasMore = response.items.length == 10;
+      (paginatedEntity) {
+        _hasMore = paginatedEntity.items.length == paginatedEntity.pageSize;
         emit(
           SubscribersLoadedState(
-            subscribers: response.copyWith(
-              items: [...currentSubscribers.items, ...response.items],
+            subscribers: paginatedEntity.copyWith(
+              items: [...currentSubscribers.items, ...paginatedEntity.items],
             ),
             isLoadingMore: false,
           ),
