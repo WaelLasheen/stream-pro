@@ -1,6 +1,7 @@
+import 'package:equatable/equatable.dart';
 import 'package:stream_pro/feature/Likes/domain/entities/channel_entity.dart';
 
-class VideoEntity {
+class VideoEntity extends Equatable {
   final String id;
   final String createdAt;
   final ChannelEntity channel;
@@ -18,4 +19,15 @@ class VideoEntity {
     required this.thumbnailUrl,
     required this.views,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    createdAt,
+    channel,
+    title,
+    durationSeconds,
+    thumbnailUrl,
+    views,
+  ];
 }
