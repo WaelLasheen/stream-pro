@@ -8,11 +8,17 @@ class LikesCubit extends Cubit<LikesState> {
   LikesCubit(this.toggleLikeUseCase)
     : super(const LikesInitial(isLiked: false, likesCount: 0));
 
+  bool _isToggling = false;
+
   void init({required bool isLiked, required int likesCount}) {
     emit(LikesInitial(isLiked: isLiked, likesCount: likesCount));
   }
 
   Future<void> toggleLike(String videoId) async {
+    if (_isToggling || isClosed) return;
+
+    _isToggling = true;
+
     final currentIsLiked = state.isLiked;
     final currentCount = state.likesCount;
 
@@ -27,6 +33,9 @@ class LikesCubit extends Cubit<LikesState> {
       videoId: videoId,
       isCurrentlyLiked: currentIsLiked,
     );
+
+    _isToggling = false;
+    if (isClosed) return;
 
     result.fold((failure) {
       emit(
