@@ -4,6 +4,8 @@ import 'package:stream_pro/feature/Likes/domain/entities/liked_videos_feed_entit
 sealed class LikedVideosState extends Equatable {
   const LikedVideosState();
 
+  LikedVideosFeedEntity? get feed => null;
+
   @override
   List<Object?> get props => [];
 }
@@ -17,6 +19,7 @@ final class LikedVideosLoading extends LikedVideosState {
 }
 
 final class LikedVideosLoaded extends LikedVideosState {
+  @override
   final LikedVideosFeedEntity feed;
 
   const LikedVideosLoaded(this.feed);
@@ -28,8 +31,11 @@ final class LikedVideosLoaded extends LikedVideosState {
 final class LikedVideosError extends LikedVideosState {
   final String message;
 
-  const LikedVideosError(this.message);
+  @override
+  final LikedVideosFeedEntity? feed;
+
+  const LikedVideosError(this.message, {this.feed});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, feed];
 }

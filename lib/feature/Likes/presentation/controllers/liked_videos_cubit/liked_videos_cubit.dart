@@ -9,13 +9,15 @@ class LikedVideosCubit extends Cubit<LikedVideosState> {
     : super(const LikedVideosInitial());
 
   Future<void> fetchLikedVideos({bool showLoading = true}) async {
+    final previousFeed = state.feed;
+
     if (showLoading) emit(const LikedVideosLoading());
 
     final result = await getLikedVideosUseCase();
     if (isClosed) return;
 
     result.fold(
-      (failure) => emit(LikedVideosError(failure.message)),
+      (failure) => emit(LikedVideosError(failure.message, feed: previousFeed)),
       (feed) => emit(LikedVideosLoaded(feed)),
     );
   }
