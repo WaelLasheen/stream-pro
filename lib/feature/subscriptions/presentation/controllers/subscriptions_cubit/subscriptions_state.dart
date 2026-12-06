@@ -32,9 +32,14 @@ class SubscriptionsLoadedState extends SubscriptionsState {
 
 class SubscriptionsErrorState extends SubscriptionsState {
   final String message;
+  final bool isLoadMoreError;
 
-  const SubscriptionsErrorState({required this.message, super.subscriptions});
+  const SubscriptionsErrorState({
+    required this.message,
+    super.subscriptions,
+    this.isLoadMoreError = false,
+  });
 
   @override
-  List<Object?> get props => [message, subscriptions];
+  List<Object?> get props => [message, subscriptions, isLoadMoreError];
 }

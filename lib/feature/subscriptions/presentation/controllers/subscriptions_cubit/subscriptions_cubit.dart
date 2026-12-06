@@ -8,19 +8,37 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   SubscriptionsCubit({required this.getSubscriptionsUseCase})
     : super(const SubscriptionsInitialState());
 
-  Future<void> fetchUserSubscriptions() async {
-    emit(const SubscriptionsLoadingState());
+  bool _isProcessing = false;
+
+  Future<void> fetchUserSubscriptions({bool showLoading = true}) async {
+    if (_isProcessing) return;
+    _isProcessing = true;
+
+    final previousSubscriptions = state.subscriptions;
+    final shouldKeepCurrentData = !showLoading && previousSubscriptions != null;
+
+    if (!shouldKeepCurrentData) {
+      emit(const SubscriptionsLoadingState());
+    }
 
     final result = await getSubscriptionsUseCase();
+    _isProcessing = false;
     if (isClosed) return;
 
     result.fold(
-      (failure) => emit(SubscriptionsErrorState(message: failure.message)),
+      (failure) => emit(
+        SubscriptionsErrorState(
+          message: failure.message,
+          subscriptions: shouldKeepCurrentData ? previousSubscriptions : null,
+        ),
+      ),
       (response) => emit(SubscriptionsLoadedState(subscriptions: response)),
     );
   }
 
   Future<void> loadMore() async {
+    if (_isProcessing) return;
+
     final currentState = state;
     final currentSubscriptions = currentState.subscriptions;
 
@@ -35,6 +53,8 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
       return;
     }
 
+    _isProcessing = true;
+
     emit(
       SubscriptionsLoadedState(
         subscriptions: currentSubscriptions,
@@ -45,6 +65,7 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
     final List<String> nextCursor = [currentSubscriptions.nextCursor!];
 
     final result = await getSubscriptionsUseCase(cursor: nextCursor);
+    _isProcessing = false;
     if (isClosed) return;
 
     result.fold(
@@ -52,6 +73,7 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
         SubscriptionsErrorState(
           message: failure.message,
           subscriptions: currentSubscriptions,
+          isLoadMoreError: true,
         ),
       ),
       (response) => emit(

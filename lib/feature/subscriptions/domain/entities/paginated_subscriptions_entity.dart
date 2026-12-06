@@ -18,6 +18,7 @@ class PaginatedSubscriptionsEntity extends Equatable {
     return PaginatedSubscriptionsEntity(
       subscriptions: subscriptions ?? this.subscriptions,
       hasMore: hasMore,
+      nextCursor: nextCursor,
     );
   }
 

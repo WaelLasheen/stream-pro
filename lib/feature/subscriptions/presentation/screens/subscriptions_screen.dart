@@ -39,7 +39,9 @@ class SubscriptionsScreen extends StatelessWidget {
             state is SubscriptionsErrorState && subscriptions.isEmpty;
 
         final loadMoreError =
-            state is SubscriptionsErrorState && subscriptions.isNotEmpty;
+            state is SubscriptionsErrorState &&
+            state.isLoadMoreError &&
+            subscriptions.isNotEmpty;
 
         final isEmpty =
             state is SubscriptionsLoadedState && subscriptions.isEmpty;
@@ -66,11 +68,18 @@ class SubscriptionsScreen extends StatelessWidget {
         }
 
         return AppRefreshIndicator(
-          onRefresh: () =>
-              context.read<SubscriptionsCubit>().fetchUserSubscriptions(),
+          onRefresh: () => context
+              .read<SubscriptionsCubit>()
+              .fetchUserSubscriptions(showLoading: false),
           child: LoadMoreListener(
             onLoadMore: () {
-              if (state is SubscriptionsLoadedState) {
+              final canLoadMore =
+                  state is SubscriptionsLoadedState ||
+                  (state is SubscriptionsErrorState &&
+                      !state.isLoadMoreError &&
+                      state.subscriptions != null);
+
+              if (canLoadMore) {
                 context.read<SubscriptionsCubit>().loadMore();
               }
             },
@@ -90,7 +99,11 @@ class SubscriptionsScreen extends StatelessWidget {
                     );
                   }
                   if (loadMoreError) {
-                    return LoadMoreErrorWidget(message: state.message);
+                    return LoadMoreErrorWidget(
+                      message: state.message,
+                      onRetry: () =>
+                          context.read<SubscriptionsCubit>().loadMore(),
+                    );
                   }
                   return const SizedBox.shrink();
                 }
