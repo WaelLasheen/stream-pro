@@ -23,15 +23,12 @@ class ToggleSubscriptionCubit extends Cubit<ToggleSubscriptionState> {
     String channelId,
     bool currentlySubscribed,
   ) async {
-    // Prevent concurrent API calls if the user spams the button
     if (_isProcessing) return;
     _isProcessing = true;
 
-    // 1. OPTIMISTIC UPDATE: Instantly update the UI
     final newSubscribedState = !currentlySubscribed;
     emit(ToggleSubscriptionInitialState(newSubscribedState));
 
-    // 2. BACKGROUND API CALL
     final result = newSubscribedState
         ? await subscribeToChannelUseCase(channelId)
         : await unsubscribeFromChannelUseCase(channelId);
@@ -39,24 +36,13 @@ class ToggleSubscriptionCubit extends Cubit<ToggleSubscriptionState> {
     _isProcessing = false;
     if (isClosed) return;
 
-    // 3. HANDLE RESULT
-    result.fold(
-      (failure) {
-        // Revert to the previous state on failure
-        emit(
-          ToggleSubscriptionErrorState(
-            isSubscribed: currentlySubscribed,
-            message: failure.message,
-          ),
-        );
-      },
-      (_) {
-        // Success! The optimistic state is already correct.
-        // We just clear any lingering error state if it existed.
-        if (state is ToggleSubscriptionErrorState) {
-          emit(ToggleSubscriptionInitialState(newSubscribedState));
-        }
-      },
-    );
+    result.fold((failure) {
+      emit(
+        ToggleSubscriptionErrorState(
+          isSubscribed: currentlySubscribed,
+          message: failure.message,
+        ),
+      );
+    }, (_) {});
   }
 }
