@@ -19,15 +19,11 @@ class SubscriptionsRemoteDataSourceImpl
     await _apiService.delete(ApiConstants.subscription(channelId));
   }
 
-
-
   @override
-  Future<PaginatedSubscriptionsModel> getSubscriptions({
-    required List<String> cursor,
-  }) async {
+  Future<PaginatedSubscriptionsModel> getSubscriptions({String? cursor}) async {
     final response = await _apiService.get(
       ApiConstants.subscriptions,
-      queryParameters: {if (cursor.isNotEmpty) 'cursor': cursor.join(',')},
+      queryParameters: {if (cursor != null) 'cursor': cursor},
     );
     final data = response.data as Map<String, dynamic>;
     return PaginatedSubscriptionsModel.fromJson(data);

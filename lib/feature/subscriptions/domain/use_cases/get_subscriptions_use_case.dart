@@ -8,9 +8,7 @@ class GetSubscriptionsUseCase {
 
   GetSubscriptionsUseCase(this.repository);
 
-  Future<Either<Failure, PaginatedSubscriptionsEntity>> call({
-    List<String> cursor = const [],
-  }) {
+  Future<Either<Failure, PaginatedSubscriptionsEntity>> call({String? cursor}) {
     return repository.getSubscriptions(cursor: cursor);
   }
 }

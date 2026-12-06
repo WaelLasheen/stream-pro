@@ -22,7 +22,7 @@ class SubscriptionsRepositoryImpl implements SubscriptionsRepository {
 
   @override
   Future<Either<Failure, PaginatedSubscriptionsEntity>> getSubscriptions({
-    List<String> cursor = const [],
+    String? cursor,
   }) {
     return safeCall(() async {
       final model = await remoteDataSource.getSubscriptions(cursor: cursor);

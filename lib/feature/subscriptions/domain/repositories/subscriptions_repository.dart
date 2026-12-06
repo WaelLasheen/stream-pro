@@ -6,6 +6,6 @@ abstract class SubscriptionsRepository {
   Future<Either<Failure, void>> subscribeToChannel(String channelId);
   Future<Either<Failure, void>> unsubscribeToChannel(String channelId);
   Future<Either<Failure, PaginatedSubscriptionsEntity>> getSubscriptions({
-    List<String> cursor = const [],
+    String? cursor,
   });
 }

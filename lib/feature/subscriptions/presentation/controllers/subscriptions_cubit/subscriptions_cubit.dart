@@ -62,7 +62,7 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
       ),
     );
 
-    final List<String> nextCursor = [currentSubscriptions.nextCursor!];
+    final String nextCursor = currentSubscriptions.nextCursor!;
 
     final result = await getSubscriptionsUseCase(cursor: nextCursor);
     _isProcessing = false;
