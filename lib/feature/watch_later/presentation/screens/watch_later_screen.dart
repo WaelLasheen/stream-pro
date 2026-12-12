@@ -13,6 +13,7 @@ import 'package:stream_pro/core/shared/widgets/video_card/video_card_data.dart';
 import 'package:stream_pro/core/shared/widgets/video_card/video_card_shimmer.dart';
 import 'package:stream_pro/core/shared/widgets/video_card/video_card_widget.dart';
 import 'package:stream_pro/core/utils/extensions/navigation_extension.dart';
+import 'package:stream_pro/core/utils/extensions/snack_bar_extension.dart';
 import 'package:stream_pro/feature/video_details/presentation/args/video_details_args.dart';
 import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_cubit/watch_later_cubit.dart';
 import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_cubit/watch_later_state.dart';
@@ -26,13 +27,38 @@ class WatchLaterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(S.current.watchLater), centerTitle: true),
-      body: BlocBuilder<WatchLaterCubit, WatchLaterState>(
+      body: BlocConsumer<WatchLaterCubit, WatchLaterState>(
+        listenWhen: (previous, current) {
+          return current is WatchLaterError &&
+              (current.type == WatchLaterErrorType.refresh ||
+                  current.type == WatchLaterErrorType.remove);
+        },
+        listener: (context, state) {
+          if (state is! WatchLaterError) return;
+
+          final message = switch (state.type) {
+            WatchLaterErrorType.refresh => S.current.watchLaterRefreshFailed,
+            WatchLaterErrorType.remove => S.current.watchLaterRemoveFailed,
+            _ => null,
+          };
+
+          if (message != null) {
+            context.showErrorSnackBar(message: message);
+          }
+        },
         builder: (context, state) {
           final items = state.feed?.items ?? [];
+
+          final errorState = state is WatchLaterError ? state : null;
+
           final isInitialLoading =
               state is WatchLaterInitial || state is WatchLaterLoading;
-          final initialError = state is WatchLaterError && items.isEmpty;
-          final loadMoreError = state is WatchLaterError && items.isNotEmpty;
+
+          final initialError = errorState?.type == WatchLaterErrorType.initial;
+
+          final loadMoreError =
+              errorState?.type == WatchLaterErrorType.pagination;
+
           final isLoadingMore =
               state is WatchLaterLoaded && state.isLoadingMore;
 
@@ -43,25 +69,34 @@ class WatchLaterScreen extends StatelessWidget {
               itemCount: 10,
             );
           }
+
           if (initialError) {
             return AppErrorWidget(
-              message: state.message,
+              message: errorState!.message,
               retryIcon: Icons.refresh,
               onRetry: () => context.read<WatchLaterCubit>().fetchWatchLater(),
             );
           }
+
           if (state is WatchLaterEmpty) {
-            // Removed 'const' because S.current is evaluated at runtime
             return AppEmptyWidget(
               icon: Icons.watch_later_outlined,
               message: S.current.watchLaterEmptyMessage,
             );
           }
+
           return AppRefreshIndicator(
-            onRefresh: () => context.read<WatchLaterCubit>().fetchWatchLater(),
+            onRefresh: () => context.read<WatchLaterCubit>().fetchWatchLater(
+              showLoading: false,
+            ),
             child: LoadMoreListener(
               onLoadMore: () {
-                if (state is WatchLaterLoaded) {
+                final canLoadMore =
+                    state is WatchLaterLoaded ||
+                    errorState?.type == WatchLaterErrorType.refresh ||
+                    errorState?.type == WatchLaterErrorType.remove;
+
+                if (canLoadMore) {
                   context.read<WatchLaterCubit>().fetchMore();
                 }
               },
@@ -73,7 +108,7 @@ class WatchLaterScreen extends StatelessWidget {
                   if (index >= items.length) {
                     if (loadMoreError) {
                       return LoadMoreErrorWidget(
-                        message: state.message,
+                        message: errorState!.message,
                         onRetry: () =>
                             context.read<WatchLaterCubit>().fetchMore(),
                       );
@@ -92,27 +127,19 @@ class WatchLaterScreen extends StatelessWidget {
                   return VideoCardWidget(
                     video: item.toVideoCardData(),
                     variant: VideoCardVariant.horizontal,
-                    onTap: () async {
-                      await context.navigateTo(
-                        AppRoutes.videoDetails,
-                        arguments: VideoDetailsArgs(item.video.id),
-                      );
-                      if (!context.mounted) return;
-                      context.read<WatchLaterCubit>().fetchWatchLater(
-                        showLoading: false,
-                      );
-                    },
+                    onTap: () => context.navigateTo(
+                      AppRoutes.videoDetails,
+                      arguments: VideoDetailsArgs(item.video.id),
+                    ),
                     onChannelTap: () => context.navigateTo(
                       AppRoutes.channelDetails,
                       arguments: item.video.channel.id,
                     ),
                     watchLaterAction: WatchLaterCardAction.remove,
-                    onWatchLaterToggled: (isInWatchLater) {
-                      if (!isInWatchLater) {
-                        context.read<WatchLaterCubit>().removeLocally(
-                          item.video.id,
-                        );
-                      }
+                    onRemoveRequested: (videoId) {
+                      return context
+                          .read<WatchLaterCubit>()
+                          .removeFromWatchLater(videoId);
                     },
                   );
                 },

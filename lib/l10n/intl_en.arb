@@ -250,6 +250,8 @@
     "channelCreatedWithPartialSuccess": "Channel created, but some details couldn't be saved.",
     "channelUpdatedWithPartialSuccess": "Channel updated, but some changes couldn't be saved.",
     "channelCreatedButCouldNotLoad": "Your channel was created, but we couldn't load its details. Please check your connection and try again.",
+    "watchLaterRefreshFailed": "Couldn't refresh Watch Later. Please try again.",
+    "watchLaterRemoveFailed":"Couldn't remove this video from Watch Later. Please try again.",
     "@settings": {
         "description": "Settings section title"
     },

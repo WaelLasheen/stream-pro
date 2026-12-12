@@ -493,6 +493,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "watchLaterEmptyMessage": MessageLookupByLibrary.simpleMessage(
       "Videos you save for later will appear here.",
     ),
+    "watchLaterRefreshFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t refresh Watch Later. Please try again.",
+    ),
+    "watchLaterRemoveFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t remove this video from Watch Later. Please try again.",
+    ),
     "watched": MessageLookupByLibrary.simpleMessage("watched"),
     "welcomeTo": MessageLookupByLibrary.simpleMessage("Welcome to"),
     "whatAreYourThoughts": MessageLookupByLibrary.simpleMessage(

@@ -489,6 +489,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "watchLaterEmptyMessage": MessageLookupByLibrary.simpleMessage(
       "الفيديوهات التي تحفظها للمشاهدة لاحقاً ستظهر هنا.",
     ),
+    "watchLaterRefreshFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر تحديث قائمة المشاهدة لاحقًا. حاول مرة أخرى.",
+    ),
+    "watchLaterRemoveFailed": MessageLookupByLibrary.simpleMessage(
+      "تعذر حذف هذا الفيديو من قائمة المشاهدة لاحقًا. حاول مرة أخرى.",
+    ),
     "watched": MessageLookupByLibrary.simpleMessage("تمت مشاهدته"),
     "welcomeTo": MessageLookupByLibrary.simpleMessage("مرحباً بك في"),
     "whatAreYourThoughts": MessageLookupByLibrary.simpleMessage("ما رأيك؟"),

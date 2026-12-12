@@ -2223,6 +2223,26 @@ class S {
       args: [],
     );
   }
+
+  /// `Couldn't refresh Watch Later. Please try again.`
+  String get watchLaterRefreshFailed {
+    return Intl.message(
+      'Couldn\'t refresh Watch Later. Please try again.',
+      name: 'watchLaterRefreshFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't remove this video from Watch Later. Please try again.`
+  String get watchLaterRemoveFailed {
+    return Intl.message(
+      'Couldn\'t remove this video from Watch Later. Please try again.',
+      name: 'watchLaterRemoveFailed',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
