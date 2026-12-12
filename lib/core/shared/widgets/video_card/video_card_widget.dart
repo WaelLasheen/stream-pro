@@ -18,7 +18,7 @@ class VideoCardWidget extends StatelessWidget {
   final double? thumbnailHeight;
   final bool showActions;
   final Widget? trailing;
-  final ValueChanged<bool>? onWatchLaterToggled;
+  final Future<void> Function(String videoId)? onRemoveRequested;
   final WatchLaterCardAction watchLaterAction;
   final bool compact;
 
@@ -32,7 +32,7 @@ class VideoCardWidget extends StatelessWidget {
     this.thumbnailHeight,
     this.showActions = true,
     this.trailing,
-    this.onWatchLaterToggled,
+    this.onRemoveRequested,
     this.watchLaterAction = WatchLaterCardAction.add,
     this.compact = false,
   });
@@ -46,7 +46,7 @@ class VideoCardWidget extends StatelessWidget {
     this.thumbnailHeight,
     this.showActions = false,
     this.trailing,
-    this.onWatchLaterToggled,
+    this.onRemoveRequested,
     this.watchLaterAction = WatchLaterCardAction.add,
   }) : variant = VideoCardVariant.vertical,
        compact = true;
@@ -59,7 +59,7 @@ class VideoCardWidget extends StatelessWidget {
     if (!showActions) return null;
     return VideoActionsPopup(
       videoId: video.id,
-      onWatchLaterToggled: onWatchLaterToggled,
+      onRemoveRequested: onRemoveRequested,
       watchLaterAction: watchLaterAction,
     );
   }
