@@ -1,4 +1,6 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +11,12 @@ import 'package:stream_pro/feature/Likes/domain/entities/liked_video_item_entity
 import 'package:stream_pro/feature/Likes/domain/entities/video_entity.dart';
 import 'package:stream_pro/feature/Likes/presentation/widgets/liked_videos_list.dart';
 import 'package:stream_pro/feature/video_details/presentation/args/video_details_args.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_state.dart';
 import 'package:stream_pro/generated/l10n.dart';
+
+class MockWatchLaterButtonCubit extends MockCubit<WatchLaterButtonState>
+    implements WatchLaterButtonCubit {}
 
 const testVideoId = 'video-123';
 const testChannelId = 'channel-123';
@@ -100,51 +107,62 @@ Future<void> pumpLikedVideosList(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
+  final watchLaterButtonCubit = MockWatchLaterButtonCubit();
+
+  whenListen(
+    watchLaterButtonCubit,
+    const Stream<WatchLaterButtonState>.empty(),
+    initialState: const WatchLaterButtonInitial(),
+  );
+
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (_, _) {
-        return MaterialApp(
-          locale: const Locale('en'),
-          theme: AppThemes.getTheme(AppThemeType.light),
-          localizationsDelegates: const [
-            S.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: S.delegate.supportedLocales,
-          onGenerateRoute: (settings) {
-            if (settings.name == AppRoutes.videoDetails) {
-              final args = settings.arguments as VideoDetailsArgs;
+        return BlocProvider<WatchLaterButtonCubit>.value(
+          value: watchLaterButtonCubit,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            theme: AppThemes.getTheme(AppThemeType.light),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            onGenerateRoute: (settings) {
+              if (settings.name == AppRoutes.videoDetails) {
+                final args = settings.arguments as VideoDetailsArgs;
 
-              return MaterialPageRoute<void>(
-                settings: settings,
-                builder: (_) => Scaffold(
-                  body: Center(child: Text('Video ID: ${args.videoId}')),
-                ),
-              );
-            }
+                return MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => Scaffold(
+                    body: Center(child: Text('Video ID: ${args.videoId}')),
+                  ),
+                );
+              }
 
-            if (settings.name == AppRoutes.channelDetails) {
-              final channelId = settings.arguments as String;
+              if (settings.name == AppRoutes.channelDetails) {
+                final channelId = settings.arguments as String;
 
-              return MaterialPageRoute<void>(
-                settings: settings,
-                builder: (_) => Scaffold(
-                  body: Center(child: Text('Channel ID: $channelId')),
-                ),
-              );
-            }
+                return MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => Scaffold(
+                    body: Center(child: Text('Channel ID: $channelId')),
+                  ),
+                );
+              }
 
-            return null;
-          },
-          home: Scaffold(
-            body: LikedVideosList(
-              items: [createLikedVideoItem()],
-              onRefresh: onRefresh,
+              return null;
+            },
+            home: Scaffold(
+              body: LikedVideosList(
+                items: [createLikedVideoItem()],
+                onRefresh: onRefresh,
+              ),
             ),
           ),
         );

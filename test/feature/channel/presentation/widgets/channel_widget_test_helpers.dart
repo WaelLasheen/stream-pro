@@ -23,6 +23,8 @@ import 'package:stream_pro/feature/channel/presentation/controllers/channel_vide
 import 'package:stream_pro/feature/channel/presentation/controllers/channel_videos_cubit/channel_videos_state.dart';
 import 'package:stream_pro/feature/channel/presentation/controllers/channel_playlists_cubit/channel_playlists_cubit.dart';
 import 'package:stream_pro/feature/channel/presentation/controllers/channel_playlists_cubit/channel_playlists_state.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_state.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
 const testChannelId = 'channel-123';
@@ -43,6 +45,9 @@ class MockChannelVideosCubit extends MockCubit<ChannelVideosState>
 class MockChannelPlaylistsCubit extends MockCubit<ChannelPlaylistsState>
     implements ChannelPlaylistsCubit {}
 
+class MockWatchLaterButtonCubit extends MockCubit<WatchLaterButtonState>
+    implements WatchLaterButtonCubit {}
+
 // ======================================================
 // Test Dependencies
 // ======================================================
@@ -52,6 +57,7 @@ class ChannelWidgetTestMocks {
   final homeCubit = MockChannelHomeTabCubit();
   final videosCubit = MockChannelVideosCubit();
   final playlistsCubit = MockChannelPlaylistsCubit();
+  final watchLaterButtonCubit = MockWatchLaterButtonCubit();
 
   void stubActions() {
     when(
@@ -229,6 +235,12 @@ Future<void> pumpChannelScreen(
     initialState: resolvedPlaylistsState,
   );
 
+  whenListen(
+    mocks.watchLaterButtonCubit,
+    const Stream<WatchLaterButtonState>.empty(),
+    initialState: const WatchLaterButtonInitial(),
+  );
+
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = const Size(390, 844);
 
@@ -248,6 +260,9 @@ Future<void> pumpChannelScreen(
             BlocProvider<ChannelVideosCubit>.value(value: mocks.videosCubit),
             BlocProvider<ChannelPlaylistsCubit>.value(
               value: mocks.playlistsCubit,
+            ),
+            BlocProvider<WatchLaterButtonCubit>.value(
+              value: mocks.watchLaterButtonCubit,
             ),
           ],
           child: MaterialApp(

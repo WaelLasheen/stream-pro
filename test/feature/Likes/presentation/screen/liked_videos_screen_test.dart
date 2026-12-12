@@ -18,10 +18,15 @@ import 'package:stream_pro/feature/Likes/domain/entities/video_entity.dart';
 import 'package:stream_pro/feature/Likes/presentation/controllers/liked_videos_cubit/liked_videos_cubit.dart';
 import 'package:stream_pro/feature/Likes/presentation/controllers/liked_videos_cubit/liked_videos_state.dart';
 import 'package:stream_pro/feature/Likes/presentation/screens/liked_videos_screen.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_state.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
 class MockLikedVideosCubit extends MockCubit<LikedVideosState>
     implements LikedVideosCubit {}
+
+class MockWatchLaterButtonCubit extends MockCubit<WatchLaterButtonState>
+    implements WatchLaterButtonCubit {}
 
 const testVideoId = 'video-123';
 const testChannelId = 'channel-123';
@@ -213,6 +218,14 @@ Future<void> pumpLikedVideosScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
+  final watchLaterButtonCubit = MockWatchLaterButtonCubit();
+
+  whenListen(
+    watchLaterButtonCubit,
+    const Stream<WatchLaterButtonState>.empty(),
+    initialState: const WatchLaterButtonInitial(),
+  );
+
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),
@@ -229,8 +242,13 @@ Future<void> pumpLikedVideosScreen(
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: S.delegate.supportedLocales,
-          home: BlocProvider<LikedVideosCubit>.value(
-            value: cubit,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<LikedVideosCubit>.value(value: cubit),
+              BlocProvider<WatchLaterButtonCubit>.value(
+                value: watchLaterButtonCubit,
+              ),
+            ],
             child: const LikedVideosScreen(),
           ),
         );

@@ -19,6 +19,8 @@ import 'package:stream_pro/feature/search/presentation/controllers/search_cubit/
 import 'package:stream_pro/feature/search/presentation/controllers/search_suggestions_cubit/search_suggestions_cubit.dart';
 import 'package:stream_pro/feature/search/presentation/controllers/search_suggestions_cubit/search_suggestions_state.dart';
 import 'package:stream_pro/feature/search/presentation/screens/video_search_screen.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_state.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
 class MockSearchCubit extends MockCubit<SearchState> implements SearchCubit {}
@@ -28,6 +30,9 @@ class MockSearchSuggestionsCubit extends MockCubit<SearchSuggestionsState>
 
 class MockCategoryCubit extends MockCubit<CategoryState>
     implements CategoryCubit {}
+
+class MockWatchLaterButtonCubit extends MockCubit<WatchLaterButtonState>
+    implements WatchLaterButtonCubit {}
 
 void main() {
   late MockSearchCubit searchCubit;
@@ -263,6 +268,13 @@ Future<void> pumpVideoSearchScreen(
   required SearchSuggestionsCubit suggestionsCubit,
   required CategoryCubit categoryCubit,
 }) async {
+  final watchLaterButtonCubit = MockWatchLaterButtonCubit();
+
+  whenListen(
+    watchLaterButtonCubit,
+    const Stream<WatchLaterButtonState>.empty(),
+    initialState: const WatchLaterButtonInitial(),
+  );
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(375, 812),
@@ -285,6 +297,9 @@ Future<void> pumpVideoSearchScreen(
                 value: suggestionsCubit,
               ),
               BlocProvider<CategoryCubit>.value(value: categoryCubit),
+              BlocProvider<WatchLaterButtonCubit>.value(
+                value: watchLaterButtonCubit,
+              ),
             ],
             child: const VideoSearchScreen(),
           ),

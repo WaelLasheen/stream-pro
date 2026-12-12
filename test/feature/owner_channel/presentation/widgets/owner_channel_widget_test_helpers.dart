@@ -23,6 +23,8 @@ import 'package:stream_pro/feature/owner_channel/presentation/controllers/owner_
 import 'package:stream_pro/feature/owner_channel/presentation/controllers/owner_playlists_cubit/owner_playlists_state.dart';
 import 'package:stream_pro/feature/owner_channel/presentation/controllers/subscribers_cubit/subscribers_cubit.dart';
 import 'package:stream_pro/feature/owner_channel/presentation/controllers/subscribers_cubit/subscribers_state.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_state.dart';
 import 'package:stream_pro/generated/l10n.dart';
 
 // ======================================================
@@ -41,6 +43,8 @@ class MockOwnerPlaylistsCubit extends MockCubit<OwnerPlaylistsState>
 class MockSubscribersCubit extends MockCubit<SubscribersState>
     implements SubscribersCubit {}
 
+class MockWatchLaterButtonCubit extends MockCubit<WatchLaterButtonState>
+    implements WatchLaterButtonCubit {}
 // ======================================================
 // Fixtures
 // ======================================================
@@ -79,7 +83,7 @@ OwnerVideoEntity createOwnerVideo(String id, {String? title}) {
     durationSeconds: 120,
     views: 1000,
     isPublished: true,
-    createdAt: DateTime(2025,1,1),
+    createdAt: DateTime(2025, 1, 1),
   );
 }
 
@@ -146,6 +150,7 @@ class OwnerChannelWidgetTestMocks {
   final ownerVideosCubit = MockOwnerVideosCubit();
   final ownerPlaylistsCubit = MockOwnerPlaylistsCubit();
   final subscribersCubit = MockSubscribersCubit();
+  final watchLaterButtonCubit = MockWatchLaterButtonCubit();
 
   void stubActions() {
     when(
@@ -233,6 +238,12 @@ Future<void> pumpOwnerChannelScreen(
     initialState: resolvedSubscribersState,
   );
 
+  whenListen(
+    mocks.watchLaterButtonCubit,
+    const Stream<WatchLaterButtonState>.empty(),
+    initialState: const WatchLaterButtonInitial(),
+  );
+
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = const Size(390, 844);
 
@@ -255,6 +266,9 @@ Future<void> pumpOwnerChannelScreen(
               value: mocks.ownerPlaylistsCubit,
             ),
             BlocProvider<SubscribersCubit>.value(value: mocks.subscribersCubit),
+            BlocProvider<WatchLaterButtonCubit>.value(
+              value: mocks.watchLaterButtonCubit,
+            ),
           ],
           child: MaterialApp(
             locale: const Locale('en'),
