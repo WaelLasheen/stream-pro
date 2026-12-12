@@ -38,6 +38,30 @@ class WatchLaterRepositoryImpl implements WatchLaterRepository, SessionCache {
     return safeCall(() => _resolveStatus(videoId));
   }
 
+  @override
+  Future<Either<Failure, void>> addToWatchLater(String videoId) {
+    return safeCall(() async {
+      final isInWatchLater = await _resolveStatus(videoId);
+
+      if (isInWatchLater) return;
+
+      await remoteDataSource.addToWatchLater(videoId);
+      _statusCache[videoId] = true;
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> removeFromWatchLater(String videoId) {
+    return safeCall(() async {
+      final isInWatchLater = await _resolveStatus(videoId);
+
+      if (!isInWatchLater) return;
+
+      await remoteDataSource.removeFromWatchLater(videoId);
+      _statusCache[videoId] = false;
+    });
+  }
+
   Future<bool> _resolveStatus(String videoId) async {
     final cachedStatus = _statusCache[videoId];
     if (cachedStatus != null) return cachedStatus;
@@ -45,22 +69,5 @@ class WatchLaterRepositoryImpl implements WatchLaterRepository, SessionCache {
     final isInWatchLater = await remoteDataSource.isInWatchLater(videoId);
     _statusCache[videoId] = isInWatchLater;
     return isInWatchLater;
-  }
-
-  @override
-  Future<Either<Failure, bool>> toggleWatchLater(String videoId) {
-    return safeCall(() async {
-      final isInWatchLater = await _resolveStatus(videoId);
-
-      if (isInWatchLater) {
-        await remoteDataSource.removeFromWatchLater(videoId);
-        _statusCache[videoId] = false;
-        return false;
-      }
-
-      await remoteDataSource.addToWatchLater(videoId);
-      _statusCache[videoId] = true;
-      return true;
-    });
   }
 }
