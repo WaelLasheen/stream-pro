@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:stream_pro/feature/watch_later/domain/entities/watch_later_feed_entity.dart';
 
+enum WatchLaterErrorType { initial, pagination, refresh, remove }
+
 sealed class WatchLaterState extends Equatable {
   final WatchLaterFeedEntity? feed;
   const WatchLaterState({this.feed});
@@ -37,9 +39,14 @@ final class WatchLaterEmpty extends WatchLaterState {
 
 final class WatchLaterError extends WatchLaterState {
   final String message;
+  final WatchLaterErrorType type;
 
-  const WatchLaterError({required this.message, super.feed});
+  const WatchLaterError({
+    required this.message,
+    required this.type,
+    super.feed,
+  });
 
   @override
-  List<Object?> get props => [message, feed];
+  List<Object?> get props => [message, feed, type];
 }
