@@ -4,7 +4,6 @@ abstract class AppRoutes {
   static const String register = "/register";
   static const String login = "/login";
   static const String main = "/main";
-  static const String home = "/home";
   static const String videoDetails = "/video-details";
   static const String channelDetails = "/channel-details";
   static const String ownerChannel = "/owner-channel";

@@ -18,6 +18,7 @@ import 'package:stream_pro/feature/main/presentation/widgets/main_shell_app_bar.
 import 'package:stream_pro/feature/subscriptions/presentation/controllers/subscriptions_cubit/subscriptions_cubit.dart';
 import 'package:stream_pro/feature/subscriptions/presentation/screens/subscriptions_screen.dart';
 import 'package:stream_pro/feature/watch_history/presentation/controllers/watch_history_cubit/watch_history_cubit.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
 import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_cubit/watch_later_cubit.dart';
 
 class MainShellScreen extends StatefulWidget {
@@ -93,8 +94,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
         );
       case 0:
       default:
-        return BlocProvider(
-          create: (_) => getIt<HomeCubit>()..fetchFeed(),
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => getIt<HomeCubit>()..fetchFeed()),
+            BlocProvider<WatchLaterButtonCubit>(
+              create: (_) => getIt<WatchLaterButtonCubit>(),
+            ),
+          ],
           child: const HomeScreen(),
         );
     }

@@ -21,8 +21,6 @@ import 'package:stream_pro/feature/comments/presentation/controllers/comments_cu
 import 'package:stream_pro/feature/comments/presentation/controllers/replies_cubit/replies_cubit.dart';
 import 'package:stream_pro/feature/profile/presentation/controller/profile_cubit/profile_cubit.dart';
 import 'package:stream_pro/feature/profile/presentation/screens/profile_screen.dart';
-import 'package:stream_pro/feature/home/presentation/controller/home_cubit/home_cubit.dart';
-import 'package:stream_pro/feature/home/presentation/screen/home_screen.dart';
 import 'package:stream_pro/feature/main/presentation/screen/main_shell_screen.dart';
 import 'package:stream_pro/feature/notifications/presentation/controllers/notifications_cubit/notifications_cubit.dart';
 import 'package:stream_pro/feature/notifications/presentation/screens/notifications_screen.dart';
@@ -55,6 +53,7 @@ import 'package:stream_pro/feature/video_management/presentation/screens/upload_
 import 'package:stream_pro/feature/watch_history/presentation/controllers/video_track_cubit/video_track_cubit.dart';
 import 'package:stream_pro/feature/watch_history/presentation/controllers/watch_history_cubit/watch_history_cubit.dart';
 import 'package:stream_pro/feature/watch_history/presentation/screens/watch_history_screen.dart';
+import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_button_cubit/watch_later_button_cubit.dart';
 import 'package:stream_pro/feature/watch_later/presentation/controllers/watch_later_cubit/watch_later_cubit.dart';
 import 'package:stream_pro/feature/watch_later/presentation/screens/watch_later_screen.dart';
 
@@ -99,15 +98,6 @@ class AppRouter {
           ),
         );
 
-      case AppRoutes.home:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (context) => BlocProvider(
-            create: (context) => getIt<HomeCubit>()..fetchFeed(),
-            child: const HomeScreen(),
-          ),
-        );
-
       case AppRoutes.videoDetails:
         final args = settings.arguments as VideoDetailsArgs;
         final videoId = args.videoId;
@@ -129,6 +119,10 @@ class AppRouter {
               BlocProvider(
                 create: (_) =>
                     getIt<VideoTrackCubit>()..startTracking(videoId: videoId),
+              ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) =>
+                    getIt<WatchLaterButtonCubit>()..loadStatus(videoId),
               ),
               BlocProvider(
                 create: (_) =>
@@ -166,6 +160,9 @@ class AppRouter {
                     getIt<ChannelPlaylistsCubit>()
                       ..fetchChannelPlaylists(channelId),
               ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) => getIt<WatchLaterButtonCubit>(),
+              ),
             ],
             child: ChannelScreen(channelId: channelId),
           ),
@@ -193,6 +190,9 @@ class AppRouter {
               BlocProvider(
                 create: (context) =>
                     getIt<SubscribersCubit>()..fetchSubscribers(),
+              ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) => getIt<WatchLaterButtonCubit>(),
               ),
             ],
             child: OwnerChannelScreen(initialTabIndex: initialTabIndex),
@@ -262,9 +262,16 @@ class AppRouter {
       case AppRoutes.watchHistory:
         return MaterialPageRoute(
           settings: settings,
-          builder: (context) => BlocProvider(
-            create: (context) =>
-                getIt<WatchHistoryCubit>()..fetchWatchHistory(),
+          builder: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (context) =>
+                    getIt<WatchHistoryCubit>()..fetchWatchHistory(),
+              ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) => getIt<WatchLaterButtonCubit>(),
+              ),
+            ],
             child: const WatchHistoryScreen(),
           ),
         );
@@ -289,6 +296,9 @@ class AppRouter {
               BlocProvider(
                 create: (context) => getIt<CategoryCubit>()..fetchCategories(),
               ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) => getIt<WatchLaterButtonCubit>(),
+              ),
             ],
             child: const VideoSearchScreen(),
           ),
@@ -297,8 +307,16 @@ class AppRouter {
       case AppRoutes.likedVideo:
         return MaterialPageRoute(
           settings: settings,
-          builder: (context) => BlocProvider(
-            create: (context) => getIt<LikedVideosCubit>()..fetchLikedVideos(),
+          builder: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (context) =>
+                    getIt<LikedVideosCubit>()..fetchLikedVideos(),
+              ),
+              BlocProvider<WatchLaterButtonCubit>(
+                create: (_) => getIt<WatchLaterButtonCubit>(),
+              ),
+            ],
             child: const LikedVideosScreen(),
           ),
         );
