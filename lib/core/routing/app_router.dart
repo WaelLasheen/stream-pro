@@ -116,10 +116,7 @@ class AppRouter {
               ),
               BlocProvider(create: (_) => getIt<RepliesCubit>()),
               BlocProvider(create: (_) => profileCubit),
-              BlocProvider(
-                create: (_) =>
-                    getIt<VideoTrackCubit>()..startTracking(videoId: videoId),
-              ),
+              BlocProvider(create: (_) => getIt<VideoTrackCubit>()),
               BlocProvider<WatchLaterButtonCubit>(
                 create: (_) =>
                     getIt<WatchLaterButtonCubit>()..loadStatus(videoId),
