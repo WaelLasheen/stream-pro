@@ -5,15 +5,19 @@ import 'watch_history_state.dart';
 
 class WatchHistoryCubit extends Cubit<WatchHistoryState> {
   final GetWatchHistoryUseCase getWatchHistoryUseCase;
-
+  bool _isProcessing = false;
   WatchHistoryCubit(this.getWatchHistoryUseCase) : super(WatchHistoryInitial());
 
   Future<void> fetchWatchHistory({bool silent = false}) async {
+    if (_isProcessing) return;
+    _isProcessing = true;
+
     if (!silent) {
       emit(WatchHistoryLoading());
     }
 
     final result = await getWatchHistoryUseCase();
+    _isProcessing = false;
     if (isClosed) return;
 
     result.fold(
@@ -33,6 +37,8 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
   }
 
   Future<void> fetchMore() async {
+    if (_isProcessing) return;
+
     final currentState = state;
     final currentGroups = currentState.groups;
 
@@ -42,10 +48,13 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
       return;
     }
 
+    _isProcessing = true;
+
     final cursor = _lastItemId(currentState.groups);
     emit(WatchHistoryLoaded(groups: currentState.groups, isLoadingMore: true));
 
     final result = await getWatchHistoryUseCase(cursor: cursor);
+    _isProcessing = false;
     if (isClosed) return;
 
     result.fold(
