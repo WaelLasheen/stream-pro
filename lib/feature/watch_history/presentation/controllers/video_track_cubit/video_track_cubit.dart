@@ -33,11 +33,11 @@ class VideoTrackCubit extends Cubit<VideoTrackState> {
   }
 
   /// Triggered on player events: pause, seek, ended, or screen exit
-  Future<void> syncProgress({bool force = false}) async {
+  Future<void> syncProgress() async {
     if (_currentVideoId == null) return;
 
     // Skip if unchanged unless forced
-    if (!force && _currentWatchedSeconds == _lastSentSeconds) return;
+    if (_currentWatchedSeconds == _lastSentSeconds) return;
 
     final videoIdToSync = _currentVideoId!;
     final secondsToSync = _currentWatchedSeconds;
@@ -59,7 +59,7 @@ class VideoTrackCubit extends Cubit<VideoTrackState> {
   Future<void> flushCurrentProgress() async {
     _cancelTimer();
     if (_currentVideoId != null && _currentWatchedSeconds > 0) {
-      await syncProgress(force: true);
+      await syncProgress();
     }
     _currentVideoId = null;
     _currentWatchedSeconds = 0;

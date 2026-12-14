@@ -85,15 +85,13 @@ class VideoDetailsScreen extends StatelessWidget {
                               },
                               onPlayStateChanged: (isPlaying) {
                                 if (!isPlaying) {
-                                  context.read<VideoTrackCubit>().syncProgress(
-                                    force: true,
-                                  );
+                                  context
+                                      .read<VideoTrackCubit>()
+                                      .syncProgress();
                                 }
                               },
                               onVideoCompleted: () {
-                                context.read<VideoTrackCubit>().syncProgress(
-                                  force: true,
-                                );
+                                context.read<VideoTrackCubit>().syncProgress();
                               },
                             ),
                           ),

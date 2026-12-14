@@ -79,7 +79,10 @@ class WatchHistoryCubit extends Cubit<WatchHistoryState> {
     final merged = [...currentGroups];
 
     if (merged.last.label == incomingGroups.first.label) {
-      merged.last.items.addAll(incomingGroups.first.items);
+      final lastGroup = merged.last;
+      merged[merged.length - 1] = lastGroup.copyWith(
+        items: [...lastGroup.items, ...incomingGroups.first.items],
+      );
       merged.addAll(incomingGroups.sublist(1));
     } else {
       merged.addAll(incomingGroups);
